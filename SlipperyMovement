@@ -1,0 +1,65 @@
+public class IceMovement : MonoBehaviour
+{
+    public LayerMask whatIsSlip;
+    public bool onSlip;
+    public P_Controller controller;
+    public Rigidbody rb;
+    public float iceImpusle;
+    public bool impulsionReady;
+    public GameObject indicator;
+    public MeshRenderer meshIndicator;
+
+    public Vector3 direction;
+    public void Start()
+    {
+        impulsionReady = true;
+        indicator.SetActive(false);
+    }
+
+    public void Update()
+    {
+        if (onSlip)
+        {
+            indicator.SetActive(true);
+
+            if(impulsionReady == true)
+            {
+                meshIndicator.material.color = Color.green;
+            }
+
+            if (impulsionReady == false)
+            {
+                meshIndicator.material.color = Color.red;
+            }
+
+        }
+        else
+        {
+            indicator.SetActive(false);
+        }
+
+        onSlip = Physics.Raycast(transform.position, Vector3.down, gameObject.transform.localScale.y * 0.5f + 0.1f, whatIsSlip);
+
+        direction = (transform.position + new Vector3(controller.movementInput.x, transform.position.y, controller.movementInput.y)) - transform.position;
+
+        //Debug.DrawRay(transform.position, direction);
+
+        rb.drag = 0f;
+        rb.angularDrag = 0f;
+
+        if (controller.movementInput.magnitude > 0.1 && onSlip && impulsionReady)
+        {
+            impulsionReady = false;
+            StartCoroutine(IceImpulsion());            
+        }
+
+    }
+    private IEnumerator IceImpulsion()
+    {
+        rb.AddForce(direction * iceImpusle, ForceMode.Impulse);
+        yield return new WaitForSeconds(1.5f);
+        impulsionReady = true;
+
+    }
+
+}
