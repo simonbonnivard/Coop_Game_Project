@@ -1,0 +1,45 @@
+public class LineScript : MonoBehaviour
+{
+    public LineRenderer line;
+    public Transform startPillar;
+    public Transform endGrapple;
+    public float maxLength;
+    public Rigidbody rb;
+    public bool close;
+    public StickToBoat stick;
+    // Start is called before the first frame update
+    void Start()
+    {
+        line.positionCount = 2;
+        close = false;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        line.SetPosition(0, startPillar.position);
+        line.SetPosition(1, endGrapple.position);
+        
+    }
+    private void FixedUpdate()
+    {
+        Vector3 dir = endGrapple.position - startPillar.position;
+        float dist = Mathf.Clamp(Vector3.Distance(startPillar.position, endGrapple.position), 0, maxLength);
+
+        if(dist >= maxLength)
+        {
+            ResetPosition();
+        }
+
+        if (dist >= 10f & rb.velocity.magnitude <= 0.1 && stick.stick == false)
+        {
+            ResetPosition();
+        }
+
+    }
+    public void ResetPosition()
+    {
+        transform.position = new Vector3(startPillar.transform.position.x, startPillar.transform.position.y + 2f, startPillar.transform.position.z + 2f);
+        rb.velocity = Vector3.zero;
+    }
+}
