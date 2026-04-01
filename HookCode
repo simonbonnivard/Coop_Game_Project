@@ -1,0 +1,72 @@
+public class Move : MonoBehaviour
+{
+    public float moveSpeed;
+    public Transform arrival;
+    public Transform start;
+    public bool hit;
+    public bool startPoint;
+    public GameObject border1;
+    public Rigidbody rb;
+    public Collider rope;
+
+    private void Start()
+    {
+        startPoint = true;
+        border1.SetActive(false);
+
+    }
+
+
+    private void OnCollisionStay(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            border1.SetActive(true);
+            hit = true;
+            //collision.gameObject.transform.parent = gameObject.transform;
+            //collision.gameObject.transform.position = new Vector3(collision.gameObject.transform.position.x, collision.gameObject.transform.position.y, transform.position.z); 
+        }
+    }
+
+    private void OnCollisionExit(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            border1.SetActive(false);
+            hit = false;
+            //collision.gameObject.transform.parent = null;
+            //collision.gameObject.transform.position = new Vector3(collision.gameObject.transform.position.x, collision.gameObject.transform.position.y, transform.position.z); 
+        }
+    }
+
+    private void Update()
+    {
+        //print(transform.eulerAngles.x);
+        if (transform.eulerAngles.x >= 125f || transform.eulerAngles.x <= 55f)
+        {
+            rb.constraints = RigidbodyConstraints.None;
+        }
+
+        if (hit == true && startPoint == true)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, arrival.position, (moveSpeed * Time.deltaTime));
+        }
+
+        if (transform.position == start.position)
+        {
+            startPoint = true;
+            hit = false;
+        }
+
+        if (transform.position == arrival.position)
+        {
+            startPoint = false;
+            hit = false;
+        }
+
+        if (hit == true && startPoint == false)
+        {   
+            transform.position = Vector3.MoveTowards(transform.position, start.position, (moveSpeed * Time.deltaTime));
+        }
+    }
+}
